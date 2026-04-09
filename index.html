@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书法课堂作品展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            perspective: 1000px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 80px;
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            transform-style: preserve-3d;
+            animation: rotate 20s linear infinite;
+            cursor: pointer;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .face {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            backface-visibility: hidden;
+            border: 2px solid #333;
+            overflow: hidden;
+        }
+
+        .face img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .face1 { transform: translateZ(150px); }
+        .face2 { transform: rotateY(90deg) translateZ(150px); }
+        .face3 { transform: rotateY(180deg) translateZ(150px); }
+        .face4 { transform: rotateY(-90deg) translateZ(150px); }
+        .face5 { transform: rotateX(90deg) translateZ(150px); }
+        .face6 { transform: rotateX(-90deg) translateZ(150px); }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .close:hover {
+            color: #ccc;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 200px;
+                height: 200px;
+            }
+
+            .face {
+                width: 200px;
+                height: 200px;
+            }
+
+            .face1 { transform: translateZ(100px); }
+            .face2 { transform: rotateY(90deg) translateZ(100px); }
+            .face3 { transform: rotateY(180deg) translateZ(100px); }
+            .face4 { transform: rotateY(-90deg) translateZ(100px); }
+            .face5 { transform: rotateX(90deg) translateZ(100px); }
+            .face6 { transform: rotateX(-90deg) translateZ(100px); }
+
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>书法课堂作品展示</h1>
+    
+    <div class="container" id="cube">
+        <div class="face face1" data-image="img/1.jpg"><img src="img/1.jpg" alt="书法作品1"></div>
+        <div class="face face2" data-image="img/2.jpg"><img src="img/2.jpg" alt="书法作品2"></div>
+        <div class="face face3" data-image="img/3.jpg"><img src="img/3.jpg" alt="书法作品3"></div>
+        <div class="face face4" data-image="img/4.jpg"><img src="img/4.jpg" alt="书法作品4"></div>
+        <div class="face face5" data-image="img/5.jpg"><img src="img/5.jpg" alt="书法作品5"></div>
+        <div class="face face6" data-image="img/6.jpg"><img src="img/6.jpg" alt="书法作品6"></div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <span class="close" id="close">&times;</span>
+        <img id="lightbox-img" src="" alt="放大图片">
+    </div>
+
+    <script>
+        // 获取元素
+        const cube = document.getElementById('cube');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const close = document.getElementById('close');
+        const faces = document.querySelectorAll('.face');
+
+        // 点击正方体表面打开灯箱
+        faces.forEach(face => {
+            face.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const imageSrc = this.getAttribute('data-image');
+                lightboxImg.src = imageSrc;
+                lightbox.classList.add('active');
+                cube.classList.add('lightbox-open');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        // 关闭灯箱
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            cube.classList.remove('lightbox-open');
+            document.body.style.overflow = 'auto';
+        }
+
+        close.addEventListener('click', closeLightbox);
+
+        // 点击灯箱背景关闭
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // 键盘ESC键关闭灯箱
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+
+        // 暂停/播放旋转动画
+        cube.addEventListener('mouseenter', function() {
+            this.style.animationPlayState = 'paused';
+        });
+
+        cube.addEventListener('mouseleave', function() {
+            this.style.animationPlayState = 'running';
+        });
+    </script>
+</body>
+</html>
